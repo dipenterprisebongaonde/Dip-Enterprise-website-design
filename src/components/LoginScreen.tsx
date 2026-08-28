@@ -38,7 +38,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export function LoginScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [step, setStep] = useState<Step>("chooser");
+  const [step, setStep] = useState<Step>("password");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -408,11 +408,35 @@ export function LoginScreen() {
 
             {step === "password" && (
               <form onSubmit={onPasswordSubmit}>
-                <h1>Welcome</h1>
-                <button type="button" className="google-account-chip" onClick={() => setStep("email")}>
-                  {email}
-                </button>
-                <p className="login-sub">Enter your password</p>
+                <h1>Sign in</h1>
+                <p className="login-sub">Use a demo account or enter your email and password.</p>
+
+                <div className="login-demo-actions" role="group" aria-label="Demo accounts">
+                  {DEMO_ACCOUNTS.map((account) => (
+                    <button
+                      key={account.email}
+                      type="button"
+                      className="login-demo-chip"
+                      onClick={() => fillDemo(account)}
+                    >
+                      Use {account.label}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="login-field">
+                  <span>Email</span>
+                  <input
+                    type="email"
+                    name="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Please enter your email"
+                    required
+                    autoComplete="email"
+                    autoFocus
+                  />
+                </label>
 
                 <label className="login-field">
                   <span>Password</span>
@@ -426,7 +450,6 @@ export function LoginScreen() {
                       minLength={6}
                       required
                       autoComplete="current-password"
-                      autoFocus
                     />
                     <button
                       type="button"
@@ -441,14 +464,22 @@ export function LoginScreen() {
 
                 {error && <p className="login-error">{error}</p>}
 
-                <div className="google-step-actions">
-                  <button type="button" className="login-demo-chip" onClick={() => setStep("email")}>
-                    Back
-                  </button>
-                  <button className="login-submit google-next-btn" disabled={loading} type="submit">
-                    {loading ? "PLEASE WAIT..." : "NEXT"}
+                <button className="login-submit" disabled={loading} type="submit">
+                  {loading ? "PLEASE WAIT..." : "LOG IN"}
+                </button>
+
+                <div className="login-demo-actions" style={{ marginTop: "0.85rem" }}>
+                  <button type="button" className="login-demo-chip" onClick={() => setStep("chooser")}>
+                    Other sign-in options
                   </button>
                 </div>
+
+                <p className="login-meta">
+                  New to the platform? <Link href="/signup">Sign up</Link>
+                </p>
+                <p className="login-demo">
+                  Demo · admin@dipenterprise.com / Admin@123
+                </p>
               </form>
             )}
           </div>
