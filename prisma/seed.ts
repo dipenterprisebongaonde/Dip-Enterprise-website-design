@@ -85,6 +85,25 @@ async function main() {
     },
   });
 
+  const brightWave = await prisma.customer.create({
+    data: {
+      name: "BrightWave",
+      email: "james.carter@brightwave.io",
+      phone: "+91 90000 33333",
+      address: "Marketing Director",
+      branchId: hq.id,
+    },
+  });
+
+  const northwind = await prisma.customer.create({
+    data: {
+      name: "Northwind Labs",
+      email: "billing@northwind.labs",
+      phone: "+91 90000 44444",
+      branchId: hq.id,
+    },
+  });
+
   await prisma.purchase.create({
     data: {
       invoiceNo: "PUR 26-27/0001",
@@ -106,10 +125,16 @@ async function main() {
     },
   });
 
+  const daysAgo = (days: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() - days);
+    return date;
+  };
+
   await prisma.sale.create({
     data: {
       invoiceNo: "INV 26-27/0001",
-      invoiceDate: new Date(),
+      invoiceDate: daysAgo(12),
       item: "Fleet Tracking Subscription",
       quantity: 5,
       unitPrice: 9000,
@@ -122,8 +147,90 @@ async function main() {
         create: {
           amount: 45000,
           note: "Initial payment",
+          paidAt: daysAgo(5),
         },
       },
+    },
+  });
+
+  await prisma.sale.create({
+    data: {
+      invoiceNo: "INV 26-27/0002",
+      invoiceDate: daysAgo(3),
+      item: "UI/UX Design",
+      quantity: 1,
+      unitPrice: 15990,
+      amount: 47980,
+      paidAmount: 0,
+      paymentStatus: "UNPAID",
+      customerId: brightWave.id,
+      branchId: hq.id,
+      notes: "Design + development package",
+      lines: {
+        create: [
+          { item: "UI/UX Design", quantity: 1, unitPrice: 15990, amount: 15990 },
+          { item: "Development", quantity: 1, unitPrice: 21250, amount: 21250 },
+          { item: "QA & Testing", quantity: 1, unitPrice: 10740, amount: 10740 },
+        ],
+      },
+    },
+  });
+
+  await prisma.sale.create({
+    data: {
+      invoiceNo: "INV 26-27/0003",
+      invoiceDate: daysAgo(18),
+      item: "CCTV AMC",
+      quantity: 2,
+      unitPrice: 18500,
+      amount: 37000,
+      paidAmount: 12000,
+      paymentStatus: "PARTIAL",
+      customerId: northwind.id,
+      branchId: hq.id,
+      payments: {
+        create: {
+          amount: 12000,
+          note: "Partial advance",
+          paidAt: daysAgo(10),
+        },
+      },
+      lines: {
+        create: [
+          { item: "Annual maintenance", quantity: 1, unitPrice: 24000, amount: 24000 },
+          { item: "On-site visit pack", quantity: 1, unitPrice: 13000, amount: 13000 },
+        ],
+      },
+    },
+  });
+
+  await prisma.sale.create({
+    data: {
+      invoiceNo: "INV 26-27/0004",
+      invoiceDate: daysAgo(45),
+      item: "Warehouse Camera Upgrade",
+      quantity: 8,
+      unitPrice: 4200,
+      amount: 33600,
+      paidAmount: 0,
+      paymentStatus: "UNPAID",
+      customerId: customer.id,
+      branchId: hq.id,
+    },
+  });
+
+  await prisma.sale.create({
+    data: {
+      invoiceNo: "INV 26-27/0005",
+      invoiceDate: daysAgo(7),
+      item: "Fleet SIM Bundle",
+      quantity: 20,
+      unitPrice: 650,
+      amount: 13000,
+      paidAmount: 0,
+      paymentStatus: "UNPAID",
+      customerId: northwind.id,
+      branchId: north.id,
     },
   });
 

@@ -29,12 +29,19 @@ function resolvePage(pathname: string, nav: NavItem[]) {
 
 function resolveAction(pathname: string): { href: string; label: string } | null {
   if (pathname.startsWith("/dashboard/sales")) {
-    return { href: "/dashboard/sales/new", label: "+ New invoice" };
+    return { href: "/dashboard/sales/new", label: "+ Create an invoice" };
   }
   if (pathname.startsWith("/dashboard/purchases")) {
     return { href: "/dashboard/purchases/new", label: "+ New bill" };
   }
   return null;
+}
+
+function resolveSubtitle(pathname: string, userName: string, roleLabel: string, branchLabel: string) {
+  if (pathname.startsWith("/dashboard/sales")) {
+    return "Manage and track all your invoices in one place.";
+  }
+  return `${userName} · ${roleLabel}${branchLabel}`;
 }
 
 export function AppShell({
@@ -70,8 +77,16 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const page = resolvePage(pathname, nav);
-  const pageTitle = title || page.label;
+  const pageTitle =
+    title || (pathname.startsWith("/dashboard/sales") ? "Invoices" : page.label);
   const defaultAction = resolveAction(pathname);
+  const roleLabel = role === "SUPER_ADMIN" ? "Super Admin" : "Standard Staff";
+  const branchLabel = activeBranchName
+    ? ` · ${activeBranchName}`
+    : role === "SUPER_ADMIN"
+      ? " · All branches"
+      : "";
+  const subtitle = resolveSubtitle(pathname, userName, roleLabel, branchLabel);
 
   return (
     <div className="app-shell">
@@ -130,10 +145,7 @@ export function AppShell({
           )}
           <div>
             <h1>{pageTitle}</h1>
-            <p>
-              {userName} · {role === "SUPER_ADMIN" ? "Super Admin" : "Standard Staff"}
-              {activeBranchName ? ` · ${activeBranchName}` : role === "SUPER_ADMIN" ? " · All branches" : ""}
-            </p>
+            <p>{subtitle}</p>
           </div>
         </div>
         <div className="app-header-actions">
